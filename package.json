@@ -1,0 +1,51 @@
+{
+    "name": "flowtoggle",
+    "displayName": "FlowToggle",
+    "description": "Toggle all VS Code panels to focus or restore with state tracking",
+    "version": "0.0.1",
+    "publisher": "Randactyl",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/Randactyl/flowtoggle"
+    },
+    "license": "MIT",
+    "engines": {
+        "vscode": "^1.85.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "main": "./out/extension.js",
+    "contributes": {
+        "commands": [
+            {
+                "command": "flowtoggle.togglePanels",
+                "title": "FlowToggle: Toggle All Panels"
+            }
+        ],
+        "keybindings": [
+            {
+                "command": "flowtoggle.togglePanels",
+                "key": "ctrl+shift+space",
+                "mac": "cmd+shift+space"
+            }
+        ]
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run compile",
+        "compile": "tsc -p ./",
+        "watch": "tsc -watch -p ./",
+        "pretest": "npm run compile && npm run lint",
+        "lint": "eslint src --ext ts",
+        "package": "vsce package",
+        "publish": "vsce publish"
+    },
+    "devDependencies": {
+        "@types/vscode": "^1.85.0",
+        "@types/node": "20.x",
+        "@typescript-eslint/eslint-plugin": "^6.15.0",
+        "@typescript-eslint/parser": "^6.15.0",
+        "eslint": "^8.56.0",
+        "typescript": "^5.3.3"
+    }
+}
