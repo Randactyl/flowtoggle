@@ -20,14 +20,23 @@
         "commands": [
             {
                 "command": "flowtoggle.togglePanels",
-                "title": "FlowToggle: Toggle All Panels"
+                "title": "FlowToggle: Show/Hide All Panels"
+            },
+            {
+                "command": "flowtoggle.toggleCurrent",
+                "title": "FlowToggle: Toggle Current Panels"
             }
         ],
         "keybindings": [
             {
                 "command": "flowtoggle.togglePanels",
-                "key": "ctrl+shift+space",
-                "mac": "cmd+shift+space"
+                "key": "ctrl+k ctrl+shift+space",
+                "mac": "cmd+k cmd+shift+space"
+            },
+            {
+                "command": "flowtoggle.toggleCurrent",
+                "key": "ctrl+k ctrl+space",
+                "mac": "cmd+k cmd+space"
             }
         ]
     },

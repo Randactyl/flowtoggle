@@ -6,8 +6,11 @@ interface PanelState {
     auxiliaryBarVisible: boolean;
 }
 
-let savedState: PanelState | null = null;
-let isMinimized = false;
+// Show/Hide All command state: null = unknown, true = showing, false = hiding
+let showHideAllState: boolean | null = null;
+
+// Toggle Current command state: null = no snapshot, PanelState = snapshot to restore
+let toggleCurrentSnapshot: PanelState | null = null;
 
 function getCurrentPanelState(): PanelState {
     return {
@@ -17,62 +20,87 @@ function getCurrentPanelState(): PanelState {
     };
 }
 
-function initializeState(): void {
-    const currentState = getCurrentPanelState();
-    const visibleCount = [currentState.sidebarVisible, currentState.panelVisible, currentState.auxiliaryBarVisible].filter(Boolean).length;
-
-    // If at least 2 panels are visible, assume we're in "expanded" mode
-    // If 2 or more are hidden, assume we're in "minimized" mode
-    isMinimized = visibleCount < 2;
-
-    if (isMinimized) {
-        // Store what we want to restore to (all visible)
-        savedState = {
-            sidebarVisible: true,
-            panelVisible: true,
-            auxiliaryBarVisible: true
-        };
-    }
-}
-
 export function activate(context: vscode.ExtensionContext) {
     console.log('FlowToggle extension is now active');
 
-    // Initialize state based on current panel visibility
-    initializeState();
+    // Show/Hide All command: always shows or hides all panels
+    const togglePanelsDisposable = vscode.commands.registerCommand('flowtoggle.togglePanels', async () => {
+        if (showHideAllState === null) {
+            // First invocation: show any currently hiding panels
+            const currentState = getCurrentPanelState();
 
-    const disposable = vscode.commands.registerCommand('flowtoggle.togglePanels', async () => {
-        if (!isMinimized) {
-            // Save current state and hide all panels
-            savedState = getCurrentPanelState();
+            if (!currentState.sidebarVisible) {
+                await vscode.commands.executeCommand('workbench.action.focusSideBar');
+            }
+            if (!currentState.panelVisible) {
+                await vscode.commands.executeCommand('workbench.action.togglePanel');
+            }
+            if (!currentState.auxiliaryBarVisible) {
+                await vscode.commands.executeCommand('workbench.action.toggleAuxiliaryBar');
+            }
 
-            // Hide all panels
+            showHideAllState = true;
+            vscode.window.showInformationMessage('FlowToggle: All panels shown');
+        } else if (showHideAllState === true) {
+            // Currently showing: hide all panels
             await vscode.commands.executeCommand('workbench.action.closeSidebar');
             await vscode.commands.executeCommand('workbench.action.closePanel');
             await vscode.commands.executeCommand('workbench.action.closeAuxiliaryBar');
 
-            isMinimized = true;
-            vscode.window.showInformationMessage('FlowToggle: Panels hidden');
+            showHideAllState = false;
+            vscode.window.showInformationMessage('FlowToggle: All panels hidden');
         } else {
-            // Restore previous state
-            if (savedState) {
-                if (savedState.sidebarVisible) {
-                    await vscode.commands.executeCommand('workbench.action.focusSideBar');
-                }
-                if (savedState.panelVisible) {
-                    await vscode.commands.executeCommand('workbench.action.togglePanel');
-                }
-                if (savedState.auxiliaryBarVisible) {
-                    await vscode.commands.executeCommand('workbench.action.toggleAuxiliaryBar');
-                }
+            // Currently hiding: show all panels
+            await vscode.commands.executeCommand('workbench.action.focusSideBar');
+
+            const currentState = getCurrentPanelState();
+            if (!currentState.panelVisible) {
+                await vscode.commands.executeCommand('workbench.action.togglePanel');
+            }
+            if (!currentState.auxiliaryBarVisible) {
+                await vscode.commands.executeCommand('workbench.action.toggleAuxiliaryBar');
             }
 
-            isMinimized = false;
+            showHideAllState = true;
+            vscode.window.showInformationMessage('FlowToggle: All panels shown');
+        }
+    });
+
+    // Toggle Current command: remembers and restores current panel configuration
+    const toggleCurrentDisposable = vscode.commands.registerCommand('flowtoggle.toggleCurrent', async () => {
+        if (toggleCurrentSnapshot === null) {
+            // No snapshot: save current state and hide visible panels
+            toggleCurrentSnapshot = getCurrentPanelState();
+
+            if (toggleCurrentSnapshot.sidebarVisible) {
+                await vscode.commands.executeCommand('workbench.action.closeSidebar');
+            }
+            if (toggleCurrentSnapshot.panelVisible) {
+                await vscode.commands.executeCommand('workbench.action.closePanel');
+            }
+            if (toggleCurrentSnapshot.auxiliaryBarVisible) {
+                await vscode.commands.executeCommand('workbench.action.closeAuxiliaryBar');
+            }
+
+            vscode.window.showInformationMessage('FlowToggle: Current panels hidden');
+        } else {
+            // Snapshot exists: restore panels and discard snapshot
+            if (toggleCurrentSnapshot.sidebarVisible) {
+                await vscode.commands.executeCommand('workbench.action.focusSideBar');
+            }
+            if (toggleCurrentSnapshot.panelVisible) {
+                await vscode.commands.executeCommand('workbench.action.togglePanel');
+            }
+            if (toggleCurrentSnapshot.auxiliaryBarVisible) {
+                await vscode.commands.executeCommand('workbench.action.toggleAuxiliaryBar');
+            }
+
+            toggleCurrentSnapshot = null;
             vscode.window.showInformationMessage('FlowToggle: Panels restored');
         }
     });
 
-    context.subscriptions.push(disposable);
+    context.subscriptions.push(togglePanelsDisposable, toggleCurrentDisposable);
 }
 
 export function deactivate() { }

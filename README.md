@@ -4,14 +4,23 @@ A VS Code extension that helps you toggle all panels (sidebar, bottom panel, and
 
 ## Features
 
-- **Toggle All Panels**: Hide or restore all VS Code panels with one command
-- **State Tracking**: Remembers which panels were visible before hiding them
-- **Keyboard Shortcut**: Default keybinding `Cmd+Shift+Space` (Mac) or `Ctrl+Shift+Space` (Windows/Linux)
+- **Show/Hide All Panels**: Always show or hide all VS Code panels (sidebar, bottom panel, and auxiliary bar)
+- **Toggle Current Panels**: Remember and restore which specific panels were visible before hiding them
+- **Keyboard Shortcuts**: 
+  - `Cmd+K Cmd+Shift+Space` (Mac) or `Ctrl+K Ctrl+Shift+Space` (Windows/Linux) for Show/Hide All
+  - `Cmd+K Cmd+Space` (Mac) or `Ctrl+K Ctrl+Space` (Windows/Linux) for Toggle Current
 
 ## Usage
 
-1. Press `Cmd+Shift+Space` (Mac) or `Ctrl+Shift+Space` (Windows/Linux) to toggle
-2. Or use the Command Palette (`Cmd+Shift+P`/`Ctrl+Shift+P`) and search for "FlowToggle: Toggle All Panels"
+### Show/Hide All Panels
+- Press `Cmd+K Cmd+Shift+Space` (Mac) or `Ctrl+K Ctrl+Shift+Space` (Windows/Linux)
+- Or use Command Palette: "FlowToggle: Show/Hide All Panels"
+- First invocation shows any hidden panels, then toggles between showing and hiding all
+
+### Toggle Current Panels
+- Press `Cmd+K Cmd+Space` (Mac) or `Ctrl+K Ctrl+Space` (Windows/Linux)
+- Or use Command Palette: "FlowToggle: Toggle Current Panels"
+- Remembers which panels were visible before hiding them and restores exactly that configuration
 
 ## Installation
 
